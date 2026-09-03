@@ -35,6 +35,7 @@ O projeto segue **spec-driven development executado por agentes de IA, com contr
 - Tarefa ambígua → parar e corrigir a spec em PR separado
 - Nunca afrouxar gate para passar; supressões explícitas e justificadas
 - Nunca commitar secrets; deploy exige confirmação humana
+- **Documentação e wiki sempre atualizadas**: toda mudança de decisão, fase, backlog ou infra atualiza os docs afetados no mesmo PR e a wiki logo após o merge — wiki defasada é defeito, não dívida
 
 ## Controle do trabalho neste projeto
 
