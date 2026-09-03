@@ -12,13 +12,12 @@ ADRs completos em [docs/adr/](https://github.com/bhenriq-souza/finances-control/
 | [ADR-0003](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0003-architecture-style.md) | **Monolito modular** com fronteiras verificadas por gate automatizado; extração de serviço só sob gatilhos explícitos |
 | [ADR-0004](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0004-database.md) | PostgreSQL 16 do cluster + TypeORM com migrations; database dedicado à app |
 | [ADR-0005](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0005-queue.md) | **Eventos de domínio in-process** desde o dia 1; `pg-boss` sobre o PostgreSQL para trabalho assíncrono; broker dedicado adiado |
+| [ADR-0006](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0006-auth.md) | **Firebase Auth** (email/senha + Google), no projeto Firebase já existente; backend valida o ID token com `firebase-admin` e lê o papel do banco a cada requisição; usuário novo nasce sem perfil; primeiro Admin por email de bootstrap em secret; credenciais via Secret Manager + ExternalSecret |
+| [ADR-0007](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0007-monetary-representation.md) | **Dinheiro como inteiro de centavos**: `numeric(14,2)` no banco, `amountCents` inteiro na aplicação e na API, resto do rateio na primeira parcela, arredondamento half-up simétrico num helper único, BRL implícito, parser dedicado para `1.234,56`, formatação só na exibição |
 
 ## Em aberto
 
-| ADR | Pendência | Tarefa |
-|---|---|---|
-| [ADR-0006](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0006-auth.md) | **Draft**: Firebase Auth (email/senha + Google) + RBAC próprio | FC-003 |
-| ADR-0007 (a escrever) | Representação monetária: tipo de coluna no PostgreSQL, tipo na aplicação e política de arredondamento — a planilha legada já acumula resíduo de ponto flutuante em saldo | [FC-005](https://github.com/bhenriq-souza/finances-control/blob/main/docs/backlog.md) |
+Nenhum ADR de produto em aberto. Decisões locais do backend (organização interna, bibliotecas pontuais, formato de migration) vivem em `specs/adr/` daquele repositório.
 
 ## Módulos do backend (ADR-0003)
 
@@ -32,7 +31,7 @@ ADRs completos em [docs/adr/](https://github.com/bhenriq-souza/finances-control/
 
 O assíncrono fica reservado ao que de fato o exige: importação de CSV e jobs agendados (Aberto→Vencido, fechamento de fatura, recorrência mensal).
 
-> **Dinheiro nunca é ponto flutuante** — no backend (`numeric` no banco, inteiro de centavos ou string decimal no código) e também no frontend (ADR-0001: valores só viram texto na apresentação, via `Intl.NumberFormat`). A representação definitiva é o ADR-0007.
+> **Dinheiro nunca é ponto flutuante** — `numeric(14,2)` no banco e inteiro de centavos no código e na API ([ADR-0007](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0007-monetary-representation.md)); no frontend, valores só viram texto na apresentação, via `Intl.NumberFormat` (ADR-0001).
 
 ## Visão de componentes
 

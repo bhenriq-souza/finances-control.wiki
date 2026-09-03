@@ -6,7 +6,7 @@ Fonte de verdade: [docs/roadmap.md](https://github.com/bhenriq-souza/finances-co
 
 | Fase | Objetivo | Estado |
 |---|---|---|
-| **0 — Fundações** | Repos, board, wiki, kit agentic no backend, ADRs abertos decididos | 🔄 faltam ADR-0006 auth (FC-003) e ADR-0007 representação monetária (FC-005) |
+| **0 — Fundações** | Repos, board, wiki, kit agentic no backend, ADRs abertos decididos | ✅ concluída em 2026-09-03 — ADR-0006 (auth) e ADR-0007 (representação monetária) aceitos |
 | **1 — Walking skeleton** | Health endpoint → imagem → Artifact Registry → Argo CD → `finances.dev.homelab.local` + DB dedicado. Primeira validação ponta a ponta do CI/CD do homelab | 🔄 pipeline validado em 2026-08-28; falta o DB dedicado (FCB-006) |
 | **2 — Domínio por fatias** | F001 usuários/auth → F002 contas/cartões → F003 despesas → F004 faturas → F005 receitas → saldo previsto/relatórios → importação CSV. Cada fatia nasce como spec formal, com a [análise da planilha legada](https://github.com/bhenriq-souza/finances-control/blob/main/docs/legacy-spreadsheet-analysis.md) como insumo | ⏳ |
 | **3 — Frontend** | React 19 + Vite, SPA pura ([ADR-0001](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0001-frontend.md)); repo próprio `finances-control-frontend`, mesmo pipeline, mesma origem do backend via `/api`; responsivo em desktop, celular e tablet | ⏳ identidade visual (FC-006) pode correr em paralelo à Fase 2 |
