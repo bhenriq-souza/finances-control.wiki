@@ -37,6 +37,17 @@ O projeto segue **spec-driven development executado por agentes de IA, com contr
 - Nunca commitar secrets; deploy exige confirmação humana
 - **Documentação e wiki sempre atualizadas**: toda mudança de decisão, fase, backlog ou infra atualiza os docs afetados no mesmo PR e a wiki logo após o merge — wiki defasada é defeito, não dívida
 
+## Agent Teams — quando usar (decidido em 2026-09-03)
+
+Agent Teams (Claude Code, experimental) põe várias sessões completas para trabalhar como um time: cada teammate tem contexto próprio, não herda a conversa do lead, e o custo em tokens escala linearmente com o número de teammates. Times **não economizam tokens** — compram tempo de calendário e verificação cruzada. Por isso o projeto fixa um gatilho objetivo, registrado no [roadmap, Fase 2](https://github.com/bhenriq-souza/finances-control/blob/main/docs/roadmap.md#fase-2--dom%C3%ADnio-por-fatias-verticais):
+
+- **Até a spec `0012` (expenses)**: sessão única com subagentes. Fase 1 e as specs de identity e accounts são seriais e decisórias.
+- **Piloto** ([FC-007](https://github.com/bhenriq-souza/finances-control/issues/13)): a revisão da spec `0012` com três revisores que debatem entre si (domínio vs. planilha legada; ADRs e invariantes; testabilidade). Custo único, sem coordenação de código, com decisão go/no-go registrada.
+- **Time de implementação**: só com duas ou mais specs aprovadas ao mesmo tempo em módulos disjuntos (candidatos: expenses, earnings, dispatcher) e agenda humana para revisar PRs em paralelo. Um teammate por módulo, em worktree e branch próprios; `backlog.md`, `openapi.yaml`, migrations e `platform` ficam com o lead.
+- **Fase 3**: janela de maior retorno — telas F001–F005 disjuntas e frontend/backend em paralelo sobre o contrato OpenAPI.
+
+As regras acima não mudam o ciclo por tarefa nem os papéis: teammates abrem PRs, o merge continua humano.
+
 ## Controle do trabalho neste projeto
 
 - Backlog de alto nível: [docs/backlog.md do hub](https://github.com/bhenriq-souza/finances-control/blob/main/docs/backlog.md), espelhado como **issues** (`FC-*` no hub, `FCB-*` no backend, `FCF-*` no frontend quando o repo existir) e agregado no **board** (GitHub Projects v2)
