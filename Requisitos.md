@@ -18,6 +18,10 @@ Resumo — texto completo em [docs/business-requirements.md](https://github.com/
 - **Pago/Recebido** → reflete no momento da baixa e congela.
 - **Previsto** → não reflete no saldo atual; entra apenas no **saldo previsto** de um período.
 
+## Requisitos não funcionais
+
+- **Responsividade** — experiência agradável, não apenas funcional, no browser do computador, do celular e do tablet. Layouts, navegação e tabelas de lançamentos se adaptam a cada tamanho de tela; breakpoints definidos pela identidade visual (FC-006), frontend mobile-first ([ADR-0001](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0001-frontend.md)).
+
 ## Perfis de usuário
 
 - **ADMIN**: gerencia usuários, contas e permissões
@@ -27,3 +31,7 @@ Resumo — texto completo em [docs/business-requirements.md](https://github.com/
 ## Modelo de dados
 
 Diagrama inicial: [billing-control-database-schema.jpg](https://github.com/bhenriq-souza/finances-control/blob/main/docs/assets/billing-control-database-schema.jpg) — entidades `User`, `UserProfile`, `Bank`, `BankAccount`, `CreditCard`, `CreditCardStatements`, `Expenses`, `ExpenseType`, `Earning`, `EarningType`, `EntryStatus`.
+
+## Insumo da Fase 2: planilha legada
+
+A [análise da planilha legada](https://github.com/bhenriq-souza/finances-control/blob/main/docs/legacy-spreadsheet-analysis.md) — sistema em uso desde out/2024 — extrai dinâmicas validadas (saldo previsto com carry-forward, janela de fatura como intervalo de datas, parcelamento), evidências que viram critérios de aceite nas specs FCB-008 a FCB-015 e dados de seed (19 tipos de despesa, 12 contas, 8 cartões, ~2.300 lançamentos). O formato do CSV de importação sai das colunas já em uso.

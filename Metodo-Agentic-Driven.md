@@ -38,5 +38,5 @@ O projeto segue **spec-driven development executado por agentes de IA, com contr
 
 ## Controle do trabalho neste projeto
 
-- Backlog de alto nível: [docs/backlog.md do hub](https://github.com/bhenriq-souza/finances-control/blob/main/docs/backlog.md), espelhado como **issues** (`FC-*` no hub, `FCB-*` no backend) e agregado no **board** (GitHub Projects v2)
-- O kit completo é instalado em cada repo de código na tarefa de seed (FCB-001 para o backend)
+- Backlog de alto nível: [docs/backlog.md do hub](https://github.com/bhenriq-souza/finances-control/blob/main/docs/backlog.md), espelhado como **issues** (`FC-*` no hub, `FCB-*` no backend, `FCF-*` no frontend quando o repo existir) e agregado no **board** (GitHub Projects v2)
+- O kit completo é instalado em cada repo de código na tarefa de seed — feito no backend (FCB-001); o `finances-control-frontend` receberá o mesmo kit ao ser criado (Fase 3)

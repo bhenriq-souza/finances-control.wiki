@@ -13,17 +13,19 @@ Snapshot em [docs/infra/cluster-status.md](https://github.com/bhenriq-souza/fina
 
 ## Receita de deploy de uma app nova
 
-1. **homelab-infra**: adicionar o repo em `github_allowed_repositories` (tfvars) + `terraform apply` → WIF/OIDC
-2. **App repo**: Dockerfile + caller workflow + secrets `GCP_WIF_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `GITOPS_PAT`
+1. **homelab-infra**: adicionar o repo em `github_allowed_repositories` (tfvars) + `terraform apply` → WIF/OIDC. Aplicar com `-target`: o root tem drift preexistente que planeja destruir recursos de CI de outro projeto
+2. **App repo**: Dockerfile + caller workflow + secrets `GCP_WIF_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `GITOPS_DEPLOY_KEY` (deploy key SSH com escrita só no repo GitOps — preferida ao PAT: escopo de um repositório, sem expiração, e o GitHub não tem API para criar PAT)
 3. **homelab-gitops**: `clusters/homelab/workloads/dev/manifests/<app>/` (copiar de `myapp`) + registrar no `kustomization.yaml`
 4. **DNS**: `<app>.dev.homelab.local` → `192.168.15.97`
 
+Procedimento completo em [`docs/app-onboarding.md`](https://github.com/bhenriq-souza/homelab-gitops/blob/main/docs/app-onboarding.md) do homelab-gitops. Executado pela primeira vez pelo `finances-control-backend` (FCB-003 a FCB-005).
+
 ## Armadilhas conhecidas
 
-- 1 app-name = 1 deployment com 1 imagem → frontend e backend são apps separadas no GitOps
+- 1 app-name = 1 deployment com 1 imagem → frontend e backend são apps separadas no GitOps (`finances-frontend` e `finances-backend`), mas no **mesmo host**: Traefik roteia `/` para a SPA estática e `/api` para o backend (ADR-0001)
 - Backend precisa da label de pod `homelab.io/database-access: postgresql` (NetworkPolicy do Postgres)
 - Usar `ingressClassName: traefik` (a annotation do `myapp` está deprecada)
 - Segregação dev/prd é por **diretório** no GitOps (branch `main`), não por branch
-- **CI/CD nunca validado ponta a ponta** — o Finances Control será a primeira app real
+- CI/CD validado ponta a ponta pela primeira vez em **2026-08-28**, pelo `finances-control-backend`; antes disso a imagem do `myapp` havia sido publicada à mão
 - Sem TLS interno (sem cert-manager); backup do Postgres ainda não implementado
 - Recursos conservadores no single-node: ~50m CPU / 96–128Mi por pod
