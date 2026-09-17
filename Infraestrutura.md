@@ -29,6 +29,8 @@ Procedimento completo em [`docs/app-onboarding.md`](https://github.com/bhenriq-s
 - Segregação dev/prd é por **diretório** no GitOps (branch `main`), não por branch
 - CI/CD validado ponta a ponta pela primeira vez em **2026-08-28**, pelo `finances-control-backend`; antes disso a imagem do `myapp` havia sido publicada à mão
 - Uma app **nunca** usa o `appuser`/`homelab_ai`: cada uma tem database e role próprios na mesma instância
+- O ExternalSecret do `finances-backend` chama-se `finances-backend-secrets` e carrega banco **e** identidade (`DATABASE_URL`, `FIREBASE_SERVICE_ACCOUNT`, `IDENTITY_BOOTSTRAP_ADMIN_EMAIL`). `FIREBASE_PROJECT_ID` fica como valor no deployment: é identificador, não credencial
+- Credencial do Firebase: use a service account `firebase-adminsdk-*` do projeto, **nunca** uma com `roles/owner`. Verificar ID token não exige papel nenhum — a assinatura é conferida contra as chaves públicas do Google
 - No PostgreSQL 15+ o schema `public` não aceita `CREATE` de qualquer role — o role da app precisa ser dono do schema, ou a primeira migration falha por permissão
 - Sem TLS interno (sem cert-manager); backup do Postgres ainda não implementado — e agora já existe schema para perder
 - Recursos conservadores no single-node: ~50m CPU / 96–128Mi por pod

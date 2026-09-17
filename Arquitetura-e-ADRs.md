@@ -46,6 +46,21 @@ A [spec 0003](https://github.com/bhenriq-souza/finances-control-backend/blob/dev
 
 A baseline de schema é deliberadamente mínima — só a função compartilhada. As tabelas de negócio nascem fatia a fatia, cada uma com a spec que a justifica.
 
+## Identidade: quem chama e o que pode
+
+A [spec 0010](https://github.com/bhenriq-souza/finances-control-backend/blob/develop/specs/0010-identity.md) implementa o [ADR-0006](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0006-auth.md). O que ficou valendo:
+
+- **Sem endpoint de cadastro.** O usuário nasce no Firebase; o registro local aparece na primeira requisição autenticada, numa transação. Projeto Firebase: `financial-control-472211`.
+- **O perfil é lido do banco a cada requisição**, nunca de um claim do token. É o que faz conceder e revogar acesso valer na hora, em vez de esperar a validade do token expirar.
+- **Perfil é um só por usuário** (`ADMIN`, `BILLER`, `VIEWER`), e quem se cadastra nasce **sem nenhum**: sem perfil, só `GET /users/me` responde — é por ela que o cliente descobre que a conta aguarda aprovação. Acesso a dado financeiro exige decisão humana.
+- **Duas travas no serviço, junto da escrita:** ninguém altera o próprio perfil, e a operação que deixaria a plataforma sem `ADMIN` é recusada.
+- **O primeiro Admin vem de um email em secret**, e esse mecanismo só promove — nunca rebaixa nem revoga.
+- **`firebase-admin` fica confinado a um adaptador** por trás da porta `TokenVerifier`, com regra no gate `boundaries`. Sem isso, nenhum teste de autorização rodaria sem rede e sem projeto Firebase.
+- **Falhas distintas onde o cliente reage diferente:** `TOKEN_EXPIRED` (renove), `UNAUTHENTICATED` (refaça o login), `AUTH_UNAVAILABLE` 503 (o provedor caiu, não é a sua credencial), `PROFILE_PENDING` (espere um Admin), `FORBIDDEN` (seu perfil não alcança).
+- **O token nunca entra em log**, inteiro ou em pedaço. O que se registra é o motivo e o correlation-id.
+
+Precedente para as próximas specs: **enumerado de domínio é `text` com CHECK nomeado**, não tipo `enum` do PostgreSQL — acrescentar um valor vira uma linha de migration, em vez do ritual de `ALTER TYPE`.
+
 ## Visão de componentes
 
 Backend e pipeline realizados na Fase 1; o frontend é alvo da Fase 3.
@@ -55,7 +70,8 @@ Backend e pipeline realizados na Fase 1; o frontend é alvo da Fase 3.
               → /     finances-control-frontend (Fase 3)   ← SPA estática servida por nginx
               → /api  finances-control-backend (dev-apps)  ← processo único, módulos internos
                           → PostgreSQL 16 (dev-apps, DB `finances_dev` com role próprio; também backend do pg-boss)
-                          → Firebase Auth (backend valida o ID token que o frontend obtém via Firebase JS SDK)
+                          → Firebase Auth, projeto financial-control-472211
+                            (backend valida o ID token que o frontend obtém via Firebase JS SDK)
 
 GitHub push (develop) → Actions (WIF/OIDC) → Artifact Registry → commit no homelab-gitops (deploy key SSH) → Argo CD sync
 ```
