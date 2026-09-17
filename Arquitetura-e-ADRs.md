@@ -33,6 +33,19 @@ O assíncrono fica reservado ao que de fato o exige: importação de CSV e jobs 
 
 > **Dinheiro nunca é ponto flutuante** — `numeric(14,2)` no banco e inteiro de centavos no código e na API ([ADR-0007](https://github.com/bhenriq-souza/finances-control/blob/main/docs/adr/ADR-0007-monetary-representation.md)); no frontend, valores só viram texto na apresentação, via `Intl.NumberFormat` (ADR-0001).
 
+## Persistência: o que toda spec de domínio já encontra pronto
+
+A [spec 0003](https://github.com/bhenriq-souza/finances-control-backend/blob/develop/specs/0003-persistence.md) do backend fixou, de uma vez, o que as specs `0010`+ não precisam mais decidir:
+
+- **Uma conexão por processo** (`AppDataSource`, injetada); nenhum módulo abre a sua.
+- **Schema só muda por migration versionada** — `synchronize` é sempre `false`, e quem aplica é um **initContainer**, nunca o boot da aplicação ([ADR local 0001](https://github.com/bhenriq-souza/finances-control-backend/blob/develop/specs/adr/0001-migration-execution.md)). Migration que falha barra o rollout; a réplica anterior continua servindo.
+- **Convenções de schema**: tabelas e colunas em `snake_case`, PK `uuid` com `gen_random_uuid()`, `created_at`/`updated_at` em `timestamptz` (UTC) mantidos pelo trigger `set_updated_at()` do banco, FK com `on delete restrict`, nomes prefixados por tipo (`pk_`, `fk_`, `uq_`, `idx_`, `ck_`).
+- **Dinheiro** em `numeric(14,2)`, convertido para inteiro de centavos por um transformer único na fronteira do ORM (ADR-0007).
+- **Readiness real**: `/health` é liveness puro e nunca toca o banco; `/health/ready` sonda a conexão e responde 503 quando ela está fora — o pod sai do balanceamento sem ser reiniciado.
+- **Testes contra PostgreSQL de verdade**, em container local e no CI. Nenhuma credencial versionada, em lugar nenhum.
+
+A baseline de schema é deliberadamente mínima — só a função compartilhada. As tabelas de negócio nascem fatia a fatia, cada uma com a spec que a justifica.
+
 ## Visão de componentes
 
 Backend e pipeline realizados na Fase 1; o frontend é alvo da Fase 3.
@@ -41,7 +54,7 @@ Backend e pipeline realizados na Fase 1; o frontend é alvo da Fase 3.
 [Browser] → Traefik (finances.<env>.homelab.local)
               → /     finances-control-frontend (Fase 3)   ← SPA estática servida por nginx
               → /api  finances-control-backend (dev-apps)  ← processo único, módulos internos
-                          → PostgreSQL 16 (dev-apps, DB dedicado; também backend do pg-boss)
+                          → PostgreSQL 16 (dev-apps, DB `finances_dev` com role próprio; também backend do pg-boss)
                           → Firebase Auth (backend valida o ID token que o frontend obtém via Firebase JS SDK)
 
 GitHub push (develop) → Actions (WIF/OIDC) → Artifact Registry → commit no homelab-gitops (deploy key SSH) → Argo CD sync

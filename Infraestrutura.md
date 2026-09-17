@@ -17,6 +17,7 @@ Snapshot em [docs/infra/cluster-status.md](https://github.com/bhenriq-souza/fina
 2. **App repo**: Dockerfile + caller workflow + secrets `GCP_WIF_PROVIDER`, `GCP_SERVICE_ACCOUNT`, `GITOPS_DEPLOY_KEY` (deploy key SSH com escrita só no repo GitOps — preferida ao PAT: escopo de um repositório, sem expiração, e o GitHub não tem API para criar PAT)
 3. **homelab-gitops**: `clusters/homelab/workloads/dev/manifests/<app>/` (copiar de `myapp`) + registrar no `kustomization.yaml`
 4. **DNS**: `<app>.dev.homelab.local` → `192.168.15.97`
+5. **Banco dedicado**, se a app precisar: `scripts/provision-app-database.sh <app>_dev <app>_app` no homelab-gitops (idempotente) + os dois secrets `homelab-dev-<app>-database-{password,url}` no Secret Manager + `ExternalSecret` no diretório da app
 
 Procedimento completo em [`docs/app-onboarding.md`](https://github.com/bhenriq-souza/homelab-gitops/blob/main/docs/app-onboarding.md) do homelab-gitops. Executado pela primeira vez pelo `finances-control-backend` (FCB-003 a FCB-005).
 
@@ -27,5 +28,7 @@ Procedimento completo em [`docs/app-onboarding.md`](https://github.com/bhenriq-s
 - Usar `ingressClassName: traefik` (a annotation do `myapp` está deprecada)
 - Segregação dev/prd é por **diretório** no GitOps (branch `main`), não por branch
 - CI/CD validado ponta a ponta pela primeira vez em **2026-08-28**, pelo `finances-control-backend`; antes disso a imagem do `myapp` havia sido publicada à mão
-- Sem TLS interno (sem cert-manager); backup do Postgres ainda não implementado
+- Uma app **nunca** usa o `appuser`/`homelab_ai`: cada uma tem database e role próprios na mesma instância
+- No PostgreSQL 15+ o schema `public` não aceita `CREATE` de qualquer role — o role da app precisa ser dono do schema, ou a primeira migration falha por permissão
+- Sem TLS interno (sem cert-manager); backup do Postgres ainda não implementado — e agora já existe schema para perder
 - Recursos conservadores no single-node: ~50m CPU / 96–128Mi por pod
