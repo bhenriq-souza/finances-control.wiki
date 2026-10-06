@@ -48,6 +48,26 @@ Agent Teams (Claude Code, experimental) põe várias sessões completas para tra
 
 As regras acima não mudam o ciclo por tarefa nem os papéis: teammates abrem PRs, o merge continua humano.
 
+## Execução paralela com subagentes — experimento (2026-10-06)
+
+Antes de um time de implementação, o backend testou **subagentes em paralelo dentro de uma sessão única**. Cada subagente roda num git worktree próprio, implementa uma tarefa e para no commit. O lead revisa o diff contra a spec, roda os gates, abre o PR e resolve no rebase os conflitos de arquivos compartilhados. O merge continua humano.
+
+| Rodada | Tarefas | Resultado |
+|---|---|---|
+| 1 — 2 subagentes | T-0004-01, T-0012-03 | gates verdes na 1ª tentativa; devolver a tarefa ao subagente só para abrir o PR dobrou o custo dele |
+| 2 — 3 subagentes | T-0004-02, T-0012-01, T-0014-01 | gates verdes na 1ª tentativa; ~60–75 mil tokens por subagente; o `npm run check` serial no lead virou o gargalo |
+
+**O que mudou depois:**
+- O lead abre os PRs.
+- Cada worktree pode subir o próprio PostgreSQL de teste.
+- `.claude/worktrees/` fica fora dos gates.
+- Arquivos compartilhados são aceitos quando a mudança é só acréscimo.
+- Worktrees são removidos assim que não são mais necessários.
+
+O limite real não é custo, e sim o grafo de dependências do backlog e a revisão humana dos PRs.
+
+Regras completas: [playbook de execução paralela](https://github.com/bhenriq-souza/finances-control-backend/blob/develop/docs/parallel-execution.md). Decisão registrada no [roadmap, Fase 2](https://github.com/bhenriq-souza/finances-control/blob/main/docs/roadmap.md#fase-2--dom%C3%ADnio-por-fatias-verticais).
+
 ## Controle do trabalho neste projeto
 
 - Backlog de alto nível: [docs/backlog.md do hub](https://github.com/bhenriq-souza/finances-control/blob/main/docs/backlog.md), espelhado como **issues** (`FC-*` no hub, `FCB-*` no backend, `FCF-*` no frontend quando o repo existir) e agregado no **board** (GitHub Projects v2)
