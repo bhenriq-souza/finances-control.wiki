@@ -48,7 +48,7 @@ Agent Teams (Claude Code, experimental) põe várias sessões completas para tra
 
 As regras acima não mudam o ciclo por tarefa nem os papéis: teammates abrem PRs, o merge continua humano.
 
-## Execução paralela com subagentes — experimento (2026-10-06 e 07, rodadas 1–4)
+## Execução paralela com subagentes — experimento (2026-10-06 a 08, rodadas 1–5)
 
 Antes de um time de implementação, o backend testou **subagentes em paralelo dentro de uma sessão única**. Cada subagente roda num git worktree próprio, implementa uma tarefa e para no commit. O lead revisa o diff contra a spec, roda os gates, abre o PR e resolve no rebase os conflitos de arquivos compartilhados. O merge continua humano.
 
@@ -58,6 +58,7 @@ Antes de um time de implementação, o backend testou **subagentes em paralelo d
 | 2 — 3 subagentes | T-0004-02, T-0012-01, T-0014-01 | gates verdes na 1ª tentativa; ~60–75 mil tokens por subagente; o `npm run check` serial no lead virou o gargalo |
 | 3 — 5 subagentes, um banco por worktree | T-0004-03, T-0012-02, T-0014-02, T-0013-01, T-0017-01 | 5 PRs verdes e mergeados; 3 tarefas retomadas: uma por revisão do lead e duas paradas em gate ou em arquivo fora da lista, decididas pelo responsável; ~53–149 mil tokens por subagente; US$ 9,32 no total (5,52 nos subagentes, 3,80 no lead); sem disputa de CPU nem timeout com 5 bancos |
 | 4 — 4 subagentes, gate antes do lançamento | T-0002-01, T-0012-04, T-0014-03, T-0018-01 | 4 PRs verdes e mergeados; nenhuma parada em gate ou arquivo; ~3–6 min por subagente, 3 PRs abertos ~24 min após o lançamento; 2 tarefas retomadas: divergência entre tarefas irmãs e um deadlock real pego pelo `npm run check` do lead (corrigido em PR próprio) |
+| 5 — 4 subagentes, convenção das irmãs no briefing | T-0012-06, T-0014-04, T-0018-02, FCB-019 (item 3) | 4 PRs verdes e mergeados sem rebase; nenhuma retomada nem parada; ~1–8 min por subagente, os 4 PRs abertos 11 min após o lançamento; `npm run check` do `develop` combinado verde |
 
 **O que mudou depois:**
 - O lead abre os PRs.
@@ -78,6 +79,11 @@ Antes de um time de implementação, o backend testou **subagentes em paralelo d
 - Tarefas irmãs também divergem no comportamento provisório do que a spec deixa para depois. O briefing passa a fixá-lo.
 - A mensagem de commit de cada subagente fica no diretório Git do próprio worktree, e o lead confere o `git log -1` antes do PR.
 - Permissão negada a um subagente é uma parada: a decisão vai ao responsável.
+
+**O que a rodada 5 ensinou:**
+- Fixar no briefing a convenção das tarefas irmãs, e não só apontar um arquivo de referência, eliminou a divergência entre elas.
+- Com quatro `npm run check` em paralelo, suítes antigas estouram o timeout padrão do Jest; a saída que vai para o PR é a do lead, rodada um por vez.
+- Quando os PRs entram sem rebase, o lead roda o `npm run check` no `develop` depois do último merge, porque nenhum check anterior viu a combinação.
 
 O experimento de custo e contexto foi encerrado na rodada 4; daqui em diante mede-se só o tempo.
 
